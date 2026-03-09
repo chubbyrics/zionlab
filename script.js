@@ -16,14 +16,12 @@ document.addEventListener('DOMContentLoaded', () => {
     
     window.addEventListener('scroll', () => {
         if (window.scrollY > 50) {
-            // When scrolled down, make header fixed and dark
             header.style.position = 'fixed';
-            header.style.background = 'rgba(46, 46, 46, 0.95)'; // ZionLab Dark Gray with opacity
+            header.style.background = 'rgba(46, 46, 46, 0.98)'; 
             header.style.backdropFilter = 'blur(10px)';
             header.style.boxShadow = '0 4px 20px rgba(0,0,0,0.1)';
-            header.style.padding = '1rem 0';
+            header.style.padding = '0.8rem 0'; // Snappier padding
         } else {
-            // At the very top, keep it transparent over the gradient
             header.style.position = 'absolute';
             header.style.background = 'transparent';
             header.style.backdropFilter = 'none';
@@ -35,36 +33,39 @@ document.addEventListener('DOMContentLoaded', () => {
     // ============================================
     // 2. SCROLL REVEAL ANIMATIONS
     // ============================================
-    // Set up the Intersection Observer
     const observerOptions = {
         root: null,
         rootMargin: '0px',
-        threshold: 0.15 // Triggers when 15% of the element is visible
+        threshold: 0.15 
     };
 
     const scrollObserver = new IntersectionObserver((entries, observer) => {
         entries.forEach(entry => {
             if (entry.isIntersecting) {
-                // Add the 'visible' class to trigger the CSS animation
-                entry.target.classList.add('reveal-visible');
-                // Stop observing once it has animated so it doesn't repeat
-                observer.unobserve(entry.target);
+                const el = entry.target;
+                el.classList.add('reveal-visible');
+                
+                // FIXED: Remove the transition delay after the entrance animation finishes
+                // This ensures hover effects happen INSTANTLY afterward.
+                setTimeout(() => {
+                    el.style.transitionDelay = '0s';
+                }, 1000); 
+
+                observer.unobserve(el);
             }
         });
     }, observerOptions);
 
-    // Grab all elements we want to animate on scroll
     const elementsToReveal = document.querySelectorAll(
         '.offer-row, .dark-card, .pillar-card, .section-title, .banner-text'
     );
 
-    // Add the hidden class initially and start observing
     elementsToReveal.forEach((el, index) => {
         el.classList.add('reveal-hidden');
         
-        // Add slight transition delays for grid items (like testimonials and pillars)
+        // Apply staggered delay only for the initial entrance
         if (el.classList.contains('dark-card') || el.classList.contains('pillar-card')) {
-            el.style.transitionDelay = `${index * 0.1}s`;
+            el.style.transitionDelay = `${(index % 3) * 0.1}s`; // Limit max delay
         }
         
         scrollObserver.observe(el);
@@ -73,7 +74,6 @@ document.addEventListener('DOMContentLoaded', () => {
     // ============================================
     // 3. SMOOTH SCROLLING FOR NAV LINKS
     // ============================================
-    // Fallback for browsers that don't fully support CSS scroll-behavior: smooth
     document.querySelectorAll('a[href^="#"]').forEach(anchor => {
         anchor.addEventListener('click', function (e) {
             const targetId = this.getAttribute('href');
@@ -83,7 +83,6 @@ document.addEventListener('DOMContentLoaded', () => {
                 const targetElement = document.querySelector(targetId);
                 
                 if (targetElement) {
-                    // Calculate offset to account for the sticky header height
                     const headerHeight = header.offsetHeight;
                     const elementPosition = targetElement.getBoundingClientRect().top;
                     const offsetPosition = elementPosition + window.pageYOffset - headerHeight;
